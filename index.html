@@ -1,42 +1,41 @@
+
 <!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Los Reyes del Nopor: catálogo de series, novedades y entretenimiento.">
+  <meta name="description" content="Los Reyes del Nopor: catálogo de entretenimiento para adultos.">
   <title>Los Reyes del Nopor</title>
   <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
 </head>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js"></script>
-<script src="script.js"></script>
-</body>
-</html>
-  <div class="age-gate" id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle">
+
+<body>
+
+  <div class="age-gate" id="ageGate">
     <div class="age-card">
       <div class="age-crown">♛</div>
       <p class="eyebrow">LOS REYES DEL NOPOR</p>
-      <h2 id="ageTitle">Contenido exclusivo para adultos</h2>
-      <p>Debes tener al menos 18 años para entrar. Al continuar, confirmas que eres mayor de edad y que el acceso es legal en tu ubicación.</p>
-      <button class="primary-btn" id="confirmAge">Soy mayor de 18 años <span>→</span></button>
-      <a class="age-exit" href="https://www.google.com/">Salir de esta página</a>
-      <p class="age-note">Esta confirmación es una barrera informativa; no sustituye una verificación de edad legal cuando sea obligatoria.</p>
+      <h2>Contenido exclusivo para adultos</h2>
+      <p>Debes tener al menos 18 años para entrar.</p>
+      <button class="primary-btn" id="confirmAge">
+        Soy mayor de 18 años →
+      </button>
     </div>
   </div>
+
   <header class="topbar">
-    <a class="brand" href="#" aria-label="Los Reyes del Nopor, inicio">
+    <a class="brand" href="#">
       <span class="crown">♛</span>
       <span>LOS REYES <small>DEL NOPOR</small></span>
     </a>
-    <nav aria-label="Navegación principal">
-      <a class="active" href="#inicio">Inicio</a>
+    <nav>
+      <a href="#inicio">Inicio</a>
       <a href="#catalogo">Series</a>
       <a href="#novedades">Novedades</a>
     </nav>
     <label class="search">
-      <span aria-hidden="true">⌕</span>
-      <input id="searchInput" type="search" placeholder="Buscar series..." autocomplete="off">
+      <input id="searchInput" type="search"
+        placeholder="Buscar series...">
     </label>
   </header>
 
@@ -46,43 +45,41 @@
       <div class="hero-content">
         <p class="eyebrow">LOS REYES DEL PARAÍSO TV PRESENTA</p>
         <h1>Entretenimiento<br><em>para adultos.</em></h1>
-        <p class="hero-copy">Explora un catálogo para adultos con contenido publicado de forma legal y autorizada.</p>
-        <a class="primary-btn" href="#catalogo">Explorar catálogo <span>→</span></a>
+        <p class="hero-copy">
+          Explora nuestro catálogo de contenido autorizado.
+        </p>
+        <a class="primary-btn" href="#catalogo">
+          Explorar catálogo →
+        </a>
       </div>
-      <div class="hero-tag">TU ESPACIO DE ENTRETENIMIENTO</div>
     </section>
 
     <section class="section" id="catalogo">
       <div class="section-heading">
-        <div>
-          <p class="eyebrow">DESCUBRE TU PRÓXIMA HISTORIA</p>
-          <h2>Contenido destacado</h2>
-        </div>
-        <span id="resultCount" class="result-count"></span>
+        <h2>Contenido destacado</h2>
+        <span id="resultCount"></span>
       </div>
-      <div class="series-grid" id="seriesGrid" aria-live="polite"></div>
-      <p class="empty-state" id="emptyState" hidden>No encontramos series con ese nombre.</p>
+      <div class="series-grid" id="seriesGrid"></div>
+      <p class="empty-state" id="emptyState" hidden>
+        No encontramos contenido.
+      </p>
     </section>
 
     <section class="promo" id="novedades">
-      <div>
-        <p class="eyebrow">SIEMPRE HAY ALGO NUEVO</p>
-        <h2>Descubre contenido<br>con total tranquilidad.</h2>
-        <p>Explora el catálogo de contenido para adultos autorizado.</p>
-      </div>
+      <h2>Descubre contenido nuevo.</h2>
       <a class="outline-btn" href="#catalogo">Ver catálogo</a>
     </section>
   </main>
 
   <footer>
-    <a class="brand footer-brand" href="#inicio"><span class="crown">♛</span><span>LOS REYES <small>DEL NOPOR</small></span></a>
-    <p>© <span id="year"></span> Los Reyes del Nopor. Todos los derechos reservados.</p>
-    <p class="legal">Plataforma +18 de demostración. Publica únicamente contenido legal, consensuado y con autorización de distribución.</p>
+    <p>© 2026 Los Reyes del Nopor.</p>
+    <p>Plataforma +18. Contenido legal y autorizado.</p>
   </footer>
 
-  <dialog id="seriesDialog" class="series-dialog">
-    <button class="close-btn" id="closeDialog" aria-label="Cerrar">×</button>
-    <div id="dialogContent"></div>
-  </dialog>
+  <!-- Cargar las librerías y scripts una sola vez -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase.js"></script>
+  <script src="./script.js"></script>
+
 </body>
 </html>
