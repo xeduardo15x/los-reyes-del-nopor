@@ -21,7 +21,7 @@ function renderVideos(query = "") {
   if (!grid) return;
   const q = query.trim().toLowerCase();
   const filtered = videosCatalog.filter(item =>
-    `${item.titulo \vert{}\vert{} ""} ${item.descripcion || ""}`.toLowerCase().includes(q)
+    `${item.titulo || ""} ${item.descripcion || ""}`.toLowerCase().includes(q)
   );
 
   grid.innerHTML = filtered.map(item => `
@@ -37,7 +37,7 @@ function renderVideos(query = "") {
   `).join("");
 
   if (emptyState) emptyState.hidden = filtered.length !== 0;
-  if (resultCount) resultCount.textContent = `${filtered.length}${filtered.length === 1 ? "video" : "videos"}`;
+  if (resultCount) resultCount.textContent = `${filtered.length} ${filtered.length === 1 ? "video" : "videos"}`;
 }
 
 // 4. Abrir el reproductor al hacer clic en una tarjeta
@@ -53,4 +53,71 @@ function openVideo(id) {
       ? `<video controls autoplay style="width:100%; border-radius:8px; margin-top:12px; background:#000;">
            <source src="${url}" />
            Tu navegador no soporta la reproducción de video.
-         </
+         </video>`
+      : `<iframe src="${url}" style="width:100%; height:400px; border:none; border-radius:8px; margin-top:12px; background:#000;" allowfullscreen></iframe>`
+    : `<p class="dialog-description">No hay enlace de video disponible.</p>`;
+
+  dialogContent.innerHTML = `
+    <p class="dialog-kicker">${item.descripcion || "Video"}</p>
+    <h2 class="dialog-title">${item.titulo || "Sin título"}</h2>
+    ${reproductorHTML}
+  `;
+  dialog.showModal();
+}
+
+// 5. Cargar los videos reales desde Supabase
+async function cargarVideosDesdeSupabase() {
+  if (typeof supabaseClient === "undefined") {
+    console.error("No se encontró supabaseClient. Revisa supabase.js");
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("videos")
+    .select("*")
+    .order("id", { ascending: false });
+
+  if (error) {
+    console.error("Error cargando videos de Supabase:", error.message);
+    return;
+  }
+
+  videosCatalog = data || [];
+  renderVideos(searchInput ? searchInput.value : "");
+}
+
+// 6. Eventos
+if (grid) {
+  grid.addEventListener("click", event => {
+    const card = event.target.closest(".series-card");
+    if (card) openVideo(card.dataset.id);
+  });
+  grid.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      const card = event.target.closest(".series-card");
+      if (card) { event.preventDefault(); openVideo(card.dataset.id); }
+    }
+  });
+}
+
+if (searchInput) searchInput.addEventListener("input", event => renderVideos(event.target.value));
+
+if (closeDialogBtn && dialog) {
+  closeDialogBtn.addEventListener("click", () => {
+    dialogContent.innerHTML = "";
+    dialog.close();
+  });
+}
+
+if (dialog) {
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) {
+      dialogContent.innerHTML = "";
+      dialog.close();
+    }
+  });
+}
+
+if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+cargarVideosDesdeSupabase();
