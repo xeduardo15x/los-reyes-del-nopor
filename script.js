@@ -1,4 +1,16 @@
-// Catálogo de ejemplo: reemplaza estos datos por series y materiales que puedas distribuir legalmente.
+// 1. Confirmación de mayoría de edad (va primero para que nada la bloquee)
+const ageGate = document.querySelector("#ageGate");
+const confirmAge = document.querySelector("#confirmAge");
+if (ageGate && confirmAge) {
+  const ageConfirmed = sessionStorage.getItem("lrn_age_confirmed") === "yes";
+  if (ageConfirmed) ageGate.hidden = true;
+  confirmAge.addEventListener("click", () => {
+    sessionStorage.setItem("lrn_age_confirmed", "yes");
+    ageGate.hidden = true;
+  });
+}
+
+// 2. Catálogo de ejemplo
 const series = [
   {
     id: 1, title: "Sombras del destino", genre: "Drama · Misterio", year: "2026",
@@ -32,8 +44,11 @@ const emptyState = document.querySelector("#emptyState");
 const resultCount = document.querySelector("#resultCount");
 const dialog = document.querySelector("#seriesDialog");
 const dialogContent = document.querySelector("#dialogContent");
+const closeDialogBtn = document.querySelector("#closeDialog");
+const yearEl = document.querySelector("#year");
 
 function renderSeries(query = "") {
+  if (!grid) return;
   const filtered = series.filter(item =>
     `${item.title} ${item.genre} ${item.year}`.toLowerCase().includes(query.toLowerCase())
   );
@@ -46,13 +61,13 @@ function renderSeries(query = "") {
       <div class="card-info"><strong>${item.title}</strong><p>${item.genre} · ${item.year}</p></div>
     </article>
   `).join("");
-  emptyState.hidden = filtered.length !== 0;
-  resultCount.textContent = `${filtered.length} ${filtered.length === 1 ? "serie" : "series"}`;
+  if (emptyState) emptyState.hidden = filtered.length !== 0;
+  if (resultCount) resultCount.textContent = `${filtered.length} ${filtered.length === 1 ? "serie" : "series"}`;
 }
 
 function openSeries(id) {
   const item = series.find(entry => entry.id === Number(id));
-  if (!item) return;
+  if (!item || !dialog || !dialogContent) return;
   dialogContent.innerHTML = `
     <p class="dialog-kicker">${item.genre} · ${item.year}</p>
     <h2 class="dialog-title">${item.title}</h2>
@@ -70,34 +85,27 @@ function openSeries(id) {
   dialog.showModal();
 }
 
-grid.addEventListener("click", event => {
-  const card = event.target.closest(".series-card");
-  if (card) openSeries(card.dataset.id);
-});
-grid.addEventListener("keydown", event => {
-  if (event.key === "Enter" || event.key === " ") {
+if (grid) {
+  grid.addEventListener("click", event => {
     const card = event.target.closest(".series-card");
-    if (card) { event.preventDefault(); openSeries(card.dataset.id); }
-  }
-});
-searchInput.addEventListener("input", event => renderSeries(event.target.value));
-document.querySelector("#closeDialog").addEventListener("click", () => dialog.close());
-dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
-document.querySelector("#year").textContent = new Date().getFullYear();
+    if (card) openSeries(card.dataset.id);
+  });
+  grid.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      const card = event.target.closest(".series-card");
+      if (card) { event.preventDefault(); openSeries(card.dataset.id); }
+    }
+  });
+}
+if (searchInput) searchInput.addEventListener("input", event => renderSeries(event.target.value));
+if (closeDialogBtn && dialog) closeDialogBtn.addEventListener("click", () => dialog.close());
+if (dialog) dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+if (yearEl) yearEl.textContent = new Date().getFullYear();
 renderSeries();
 
-
-// Confirmación informativa de mayoría de edad. No equivale a verificación legal de identidad.
-const ageGate = document.querySelector("#ageGate");
-const confirmAge = document.querySelector("#confirmAge");
-const ageConfirmed = sessionStorage.getItem("lrn_age_confirmed") === "yes";
-if (ageConfirmed) ageGate.hidden = true;
-confirmAge.addEventListener("click", () => {
-  sessionStorage.setItem("lrn_age_confirmed", "yes");
-  ageGate.hidden = true;
-});
-// Comprobar conexión con Supabase
+// 3. Comprobar conexión con Supabase
 async function probarSupabase() {
+  if (typeof supabaseClient === "undefined") return;
   const { data, error } = await supabaseClient
     .from("categorias")
     .select("*");
