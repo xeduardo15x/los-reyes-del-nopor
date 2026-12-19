@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administración | Los Reyes del Nopor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090a0d;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#15151a;border-bottom:1px solid #b68b42}
+header h2{margin:0;color:#d7ad62}
+main{max-width:950px;margin:35px auto;padding:15px}
+h1{font-size:27px}
+.panel{background:#17181e;border:1px solid #333;padding:22px;border-radius:10px;margin:20px 0}
+input,select,textarea{width:100%;padding:13px;margin:8px 0 15px;background:#090a0d;color:white;border:1px solid #444;border-radius:5px}
+button{background:#d7ad62;color:#17120b;padding:12px 18px;border:0;border-radius:5px;font-weight:bold;cursor:pointer}
+button.delete{background:#9d2938;color:white}
+.item{padding:14px;border-bottom:1px solid #333;display:flex;justify-content:space-between;gap:10px;align-items:center}
+small{color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<h2>♛ LOS REYES DEL NOPOR</h2>
+<small>Panel de administración · Demostración local</small>
+</header>
+<main>
+<h1>Panel de control</h1>
+<p>Administra tu catálogo de contenido autorizado.</p>
+
+<section class="panel">
+<h2>Agregar publicación</h2>
+<form id="form">
+<label>Título</label>
+<input id="title" required placeholder="Nombre de la publicación">
+<label>Categoría</label>
+<select id="category">
+<option>Películas</option>
+<option>Series</option>
+<option>Videos</option>
+</select>
+<label>Descripción</label>
+<textarea id="description" placeholder="Descripción del contenido"></textarea>
+<button type="submit">Agregar al catálogo</button>
+</form>
+</section>
+
+<section class="panel">
+<h2>Publicaciones registradas</h2>
+<div id="catalog"></div>
+</section>
+</main>
+<script>
+const form=document.querySelector("#form");
+const catalog=document.querySelector("#catalog");
+let items=JSON.parse(localStorage.getItem("lrptv_catalog")||"[]");
+
+function render(){
+ catalog.innerHTML="";
+ if(!items.length){
+  catalog.innerHTML="<p>No hay publicaciones todavía.</p>";
+  return;
+ }
+ items.forEach((item,index)=>{
+  const row=document.createElement("div");
+  row.className="item";
+  const info=document.createElement("div");
+  const title=document.createElement("strong");
+  title.textContent=item.title;
+  const detail=document.createElement("small");
+  detail.textContent=" · "+item.category;
+  info.append(title,detail);
+  const remove=document.createElement("button");
+  remove.className="delete";
+  remove.textContent="Eliminar";
+  remove.onclick=()=>{
+   if(confirm("¿Eliminar esta publicación?")){
+    items.splice(index,1);
+    save();
+   }
+  };
+  row.append(info,remove);
+  catalog.append(row);
+ });
+}
+function save(){
+ localStorage.setItem("lrptv_catalog",JSON.stringify(items));
+ render();
+}
+form.addEventListener("submit",event=>{
+ event.preventDefault();
+ items.push({
+  title:document.querySelector("#title").value.trim(),
+  category:document.querySelector("#category").value,
+  description:document.querySelector("#description").value.trim()
+ });
+ save();
+ form.reset();
+});
+render();
+</script>
+</body>
+</html>
