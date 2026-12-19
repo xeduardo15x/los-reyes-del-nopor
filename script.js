@@ -96,3 +96,17 @@ confirmAge.addEventListener("click", () => {
   sessionStorage.setItem("lrn_age_confirmed", "yes");
   ageGate.hidden = true;
 });
+// Comprobar conexión con Supabase
+async function probarSupabase() {
+  const { data, error } = await supabaseClient
+    .from("categorias")
+    .select("*");
+
+  if (error) {
+    console.error("Error de conexión:", error.message);
+  } else {
+    console.log("¡Supabase conectado correctamente!", data);
+  }
+}
+
+probarSupabase();
