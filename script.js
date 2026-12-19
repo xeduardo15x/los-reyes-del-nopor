@@ -1,3 +1,28 @@
+// 1. Confirmación de mayoría de edad (forzando display: none para que CSS no lo bloquee)
+const ageGate = document.querySelector("#ageGate");
+const confirmAge = document.querySelector("#confirmAge");
+if (ageGate && confirmAge) {
+  const ageConfirmed = sessionStorage.getItem("lrn_age_confirmed") === "yes";
+  if (ageConfirmed) ageGate.style.display = "none";
+  confirmAge.addEventListener("click", () => {
+    sessionStorage.setItem("lrn_age_confirmed", "yes");
+    ageGate.style.display = "none";
+  });
+}
+
+// 2. Referencias a los elementos del HTML
+const grid = document.querySelector("#seriesGrid");
+const searchInput = document.querySelector("#searchInput");
+const emptyState = document.querySelector("#emptyState");
+const resultCount = document.querySelector("#resultCount");
+const dialog = document.querySelector("#seriesDialog");
+const dialogContent = document.querySelector("#dialogContent");
+const closeDialogBtn = document.querySelector("#closeDialog");
+const yearEl = document.querySelector("#year");
+
+let videosCatalog = [];
+
+// 3. Mostrar tarjetas en el catálogo
 function renderVideos(query = "") {
   if (!grid) return;
   const q = query.trim().toLowerCase();
@@ -21,6 +46,7 @@ function renderVideos(query = "") {
   if (resultCount) resultCount.textContent = `${filtered.length} ${filtered.length === 1 ? "video" : "videos"}`;
 }
 
+// 4. Abrir el reproductor al hacer clic en una tarjeta
 function openVideo(id) {
   const item = videosCatalog.find(entry => String(entry.id) === String(id));
   if (!item || !dialog || !dialogContent) return;
@@ -44,3 +70,60 @@ function openVideo(id) {
   `;
   dialog.showModal();
 }
+
+// 5. Cargar los videos reales desde Supabase
+async function cargarVideosDesdeSupabase() {
+  if (typeof supabaseClient === "undefined") {
+    console.error("No se encontró supabaseClient. Revisa supabase.js");
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("videos")
+    .select("*")
+    .order("id", { ascending: false });
+
+  if (error) {
+    console.error("Error cargando videos de Supabase:", error.message);
+    return;
+  }
+
+  videosCatalog = data || [];
+  renderVideos(searchInput ? searchInput.value : "");
+}
+
+// 6. Eventos
+if (grid) {
+  grid.addEventListener("click", event => {
+    const card = event.target.closest(".series-card");
+    if (card) openVideo(card.dataset.id);
+  });
+  grid.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      const card = event.target.closest(".series-card");
+      if (card) { event.preventDefault(); openVideo(card.dataset.id); }
+    }
+  });
+}
+
+if (searchInput) searchInput.addEventListener("input", event => renderVideos(event.target.value));
+
+if (closeDialogBtn && dialog) {
+  closeDialogBtn.addEventListener("click", () => {
+    dialogContent.innerHTML = "";
+    dialog.close();
+  });
+}
+
+if (dialog) {
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) {
+      dialogContent.innerHTML = "";
+      dialog.close();
+    }
+  });
+}
+
+if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+cargarVideosDesdeSupabase();
